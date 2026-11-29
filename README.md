@@ -6,7 +6,7 @@
 
 🇬🇧 English · 🇫🇷 [Français](README.fr.md)
 
-**Version 0.3.1** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**Version 0.4.0** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A Home Assistant integration that **defers** a voluntary restart when it would prevent a
 scheduled or predictable automation from running. The restart is not refused: it is queued
@@ -14,17 +14,25 @@ and runs automatically as soon as the window is clear.
 
 ## Installation
 
-### HACS (custom repository)
+### Marketplace (Home Assistant 2026.11+)
 
-1. HACS → ⋮ menu → **Custom repositories**
-2. Add `https://github.com/systemedomotiqueresilient/ha-deferred-restart`, category **Integration**
-3. Install **Deferred Restart**, then restart Home Assistant
-4. **Settings → Devices & services → Add integration → Deferred Restart**
+*Settings → Marketplace* → search for **Deferred Restart** → Install.
+
+Until the integration is in the catalog: *Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access). The “Open in HACS” button below also leads to the right Marketplace page.
+
+Versions are published as pre-releases for now: to receive them, turn on the repository's **Pre-release** entity (disabled by default) on its device page (*Settings → Devices & services → Marketplace*).
+
+### HACS (before 2026.11)
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-deferred-restart&category=integration)
+
+Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integration**. Enable beta versions for this repository to see pre-releases.
 
 ### Manual
 
-Copy `custom_components/deferred_restart/` into your `config/custom_components/` folder,
-restart, then add the integration as above.
+Copy `custom_components/deferred_restart/` into `/config/custom_components/` and restart.
+
+Then: *Settings → Devices & services → Add integration → Deferred Restart*. Requires Home Assistant 2026.2 or later.
 
 ## How it works
 
@@ -48,8 +56,10 @@ deliberately ignored.
 
 - `homeassistant.restart` is intercepted (UI, automation, script).
 - Window clear: the restart happens immediately.
-- Protected window: the request is queued and a persistent notification is created.
-  From the UI or a HACS "Restart required" repair, an error message explains why.
+- Protected window: the request is queued and a persistent notification is created
+  (in French or English, following the Home Assistant language).
+  From the UI or a "Restart required" repair (Marketplace, or HACS before 2026.11), an error message
+  explains why.
   From an automation or a script, nothing fails (silent deferral).
 - The window is re-evaluated every 30 s. As soon as it is clear, the restart runs.
 - A maximum deferral time (60 min by default, 0 = unlimited) forces the restart if needed.
@@ -81,19 +91,22 @@ forced after the maximum deferral time, or failed.
 - A failed notification never prevents a restart.
 
 The shared code lives in `admin_phone.py`, copied unchanged from the SDR reference
-module (version 1.2.0), shared by all SDR integrations.
+module (version 1.3.0), shared by all SDR integrations.
 
 ## Actions
 
 - `deferred_restart.force_restart`: runs the queued restart, or restarts right away without checks
 - `deferred_restart.cancel_pending`: drops the deferred restart
 
-## Main use case: HACS / Marketplace integrations
+## Main use case: Marketplace / HACS integrations
 
-After installing or updating an integration, HACS offers a "Restart required" repair that calls
-`homeassistant.restart`: it is intercepted just like Settings → System → Restart. HACS does not
-pass on the user who triggered the call, so Deferred Restart recognises this case through the
-still-open `restart_required` repair and shows the message.
+After installing or updating an integration, the Marketplace (HACS before Home Assistant 2026.11)
+offers a "Restart required" repair that calls `homeassistant.restart`: it is intercepted just like
+Settings → System → Restart. That repair does not pass on the user who triggered the call, so
+Deferred Restart recognises it through the still-open `restart_required…` repair and shows the message.
+
+The Marketplace's own emergency restart, after it removes a repository the catalog marks as
+dangerous, does not go through `homeassistant.restart`: Deferred Restart never delays it.
 
 ## Spook compatibility
 

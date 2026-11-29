@@ -16,11 +16,17 @@ automatiquement. Fait partie des intégrations SDR (Système Domotique Résilien
   externe, ni les écrire dans le dépôt.
 - Textes utilisateur en FR et EN : `strings.json`, `translations/en.json`, `translations/fr.json`.
 - README en deux langues : `README.md` (EN) et `README.fr.md` (FR), à garder synchronisés.
+- Marketplace (HA 2026.11+) a remplacé HACS : écrire « Marketplace » pour 2026.11+ et « HACS » pour
+  avant, jamais HACS seul. Ne rien lire de HACS dans le code. Voir la note 04 du carnet Evernote.
+- Journal : un WARNING ou plus dans `custom_components.deferred_restart` devient une réparation chez
+  l'utilisateur (Bug Beacon). Réserver WARNING aux vrais problèmes ; un cas prévu va en INFO.
+- `tools/check_manifest.py` est une copie du vérificateur de `ha-sdr` : ne pas le modifier ici.
 
 ## Téléphone admin (spec commune v0.2)
 - Cible dans `entry.data["admin_notify_target"]` (réécrite par l'options flow via
   `async_update_entry`) ; les autres réglages dans `entry.options`.
-- Cible non définie = `None`. Capteur diagnostic, unique_id `<entry_id>_admin_notify_target`.
+- Cible non définie = `None`. Capteur diagnostic, unique_id `<entry_id>_admin_notify_target`,
+  attributs fournis par `admin_sensor_attributes` (notify_service + `admin_phone_convention: 1`).
 - Envoi uniquement via `async_notify_admin` (ne lève jamais d'exception).
 
 ## Versions
