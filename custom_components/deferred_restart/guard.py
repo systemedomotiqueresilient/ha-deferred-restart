@@ -208,7 +208,7 @@ class DeferredRestart:
             _LOGGER.info("Fenêtre libre : exécution du redémarrage différé")
             await self._async_run_pending()
         elif self.deadline and dt_util.utcnow() >= self.deadline:
-            _LOGGER.warning("Délai max de report atteint, redémarrage forcé : %s", self.reasons)
+            _LOGGER.info("Délai max de report atteint, redémarrage forcé : %s", self.reasons)
             # Envoyé (et attendu) AVANT le redémarrage, sinon il serait perdu.
             await self._async_notify_admin(
                 self._t("⚠️ Redémarrage forcé", "⚠️ Restart forced"),
@@ -266,7 +266,7 @@ class DeferredRestart:
             )
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
-        # Demande humaine (UI ou réparation HACS) : on remonte un message visible.
+        # Demande humaine (UI, réparation du Marketplace ou de HACS) : message visible.
         # Demande d'une automatisation : on reste silencieux pour ne pas la faire échouer.
         if self._is_human_request(call):
             raise HomeAssistantError(
@@ -281,7 +281,9 @@ class DeferredRestart:
     def _is_human_request(self, call: ServiceCall) -> bool:
         if call.context.user_id:
             return True
-        # HACS (réparation « Redémarrage requis ») appelle le service sans contexte :
+        # La réparation « Redémarrage requis » du Marketplace (HA 2026.11+) et celle de
+        # HACS (avant) appellent le service sans contexte. Leur issue_id commence par
+        # « restart_required » (marketplace : restart_required_<dépôt>_<version>).
         # ni utilisateur, ni parent. Une automatisation ou un script laisse sa trace :
         # contexte parent, ou contexte identique à celui de son dernier état.
         if call.context.parent_id is not None:

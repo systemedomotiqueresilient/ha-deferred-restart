@@ -9,6 +9,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.deferred_restart.admin_phone import (
+    ATTR_CONVENTION,
     ATTR_NOTIFY_SERVICE,
     CONF_ADMIN_NOTIFY_TARGET,
     find_admin_targets,
@@ -57,6 +58,9 @@ async def test_admin_entity_follows_convention(
     state = hass.states.get(entity_id)
     assert state.state == PHONE
     assert state.attributes[ATTR_NOTIFY_SERVICE] == PHONE
+    # Marqueur de la reconnaissance ouverte (admin_phone 1.3.0) : l'entier 1
+    assert state.attributes[ATTR_CONVENTION] == 1
+    assert type(state.attributes[ATTR_CONVENTION]) is int
     assert er.async_get(hass).async_get(entity_id).entity_category is EntityCategory.DIAGNOSTIC
     # Une future intégration sœur nous verra
     assert find_admin_targets(hass) == [PHONE]
@@ -76,6 +80,7 @@ async def test_unset_target_is_unknown(
     state = hass.states.get(_admin_entity_id(hass, entry))
     assert state.state == "unknown"
     assert state.attributes[ATTR_NOTIFY_SERVICE] is None
+    assert state.attributes[ATTR_CONVENTION] == 1
 
 
 async def test_sibling_removed_value_kept(

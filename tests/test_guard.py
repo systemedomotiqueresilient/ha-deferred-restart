@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -248,3 +249,48 @@ async def test_failed_restart_persistent_english(
     title, message = _persistent_calls(create)[0]
     assert title == "🚨 Deferred Restart: restart failed"
     assert message == "Deferred restart failed: invalid configuration"
+
+
+async def _ui_like_restart(hass: HomeAssistant) -> str:
+    """Appel sans contexte, comme le font les réparations du Marketplace et de HACS."""
+    try:
+        await hass.services.async_call("homeassistant", "restart", {}, blocking=True)
+    except HomeAssistantError:
+        return "message"
+    return "silencieux"
+
+
+async def test_marketplace_restart_repair_is_human(
+    hass: HomeAssistant, restart_calls: list[ServiceCall], notify_calls: list[ServiceCall]
+) -> None:
+    """Réparation « Redémarrage requis » du Marketplace (HA 2026.11+) : message affiché."""
+    await _scheduled_automation(hass)
+    await _setup(hass, PHONE)
+    assert await _ui_like_restart(hass) == "silencieux"  # aucune réparation ouverte
+    ir.async_create_issue(
+        hass,
+        "marketplace",
+        "restart_required_123456_v1.2.0",
+        is_fixable=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="restart_required",
+    )
+    assert await _ui_like_restart(hass) == "message"
+    assert restart_calls == []
+
+
+async def test_hacs_restart_repair_is_human(
+    hass: HomeAssistant, restart_calls: list[ServiceCall], notify_calls: list[ServiceCall]
+) -> None:
+    """Réparation « Redémarrage requis » de HACS (HA 2026.2 à 2026.10)."""
+    await _scheduled_automation(hass)
+    await _setup(hass, PHONE)
+    ir.async_create_issue(
+        hass,
+        "hacs",
+        "restart_required_abc",
+        is_fixable=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="restart_required",
+    )
+    assert await _ui_like_restart(hass) == "message"
