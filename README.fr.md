@@ -6,7 +6,7 @@
 
 🇬🇧 [English](README.md) · 🇫🇷 Français
 
-**Version 0.3.1** · [Journal des modifications](CHANGELOG.md) · [Feuille de route](ROADMAP.md)
+**Version 0.3.2** · [Journal des modifications](CHANGELOG.md) · [Feuille de route](ROADMAP.md)
 
 Intégration Home Assistant qui **diffère** un redémarrage volontaire lorsqu'il risquerait
 d'empêcher un déclenchement programmé ou prévisible. Le redémarrage n'est pas refusé :
@@ -48,7 +48,8 @@ donc volontairement ignorés.
 
 - `homeassistant.restart` est intercepté (UI, automatisation, script).
 - Fenêtre libre : redémarrage immédiat.
-- Fenêtre protégée : la demande est mise en attente et une notification persistante est créée.
+- Fenêtre protégée : la demande est mise en attente et une notification persistante est créée
+  (en français ou en anglais, selon la langue de Home Assistant).
   Depuis l'UI ou une réparation HACS « Redémarrage requis », un message d'erreur explique la raison.
   Depuis une automatisation ou un script, rien n'échoue (report silencieux).
 - La fenêtre est réévaluée toutes les 30 s. Dès qu'elle est libre, le redémarrage s'exécute.
