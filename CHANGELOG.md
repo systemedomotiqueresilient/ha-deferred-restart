@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.0] - 2026-11-29
+
+La 0.3.2, jamais publiée, est incluse dans cette version.
+
+### Ajouté
+- **Module `admin_phone.py` 1.3.0**, copié tel quel depuis `ha-sdr` (commit `bdbe0ec`), SHA-256 `38f74609b319ceb0c56395ff13454d8bbdc72246b1dc02bcf6ad4babf768ddf8`, vérifié par un test. Le capteur « Téléphone admin » expose désormais le marqueur `admin_phone_convention: 1` (via `admin_sensor_attributes`), ce qui permet aux autres intégrations SDR de le reconnaître sans liste fermée. Quand la cible est une entité notify de l'application mobile, l'icône et le tag sont maintenant transmis au service `notify.mobile_app_*` du même téléphone.
+- **Marketplace (HA 2026.11+)** : sa réparation « Redémarrage requis » est reconnue comme une demande humaine, comme celle de HACS (test ajouté). Son redémarrage d'urgence après la désinstallation d'un dépôt dangereux ne passe pas par `homeassistant.restart` et n'est jamais retardé.
+- Vérificateur de manifest commun (`tools/check_manifest.py`, copie de `ha-sdr` 74310a8) lancé par les tests.
+
+### Modifié
+- README : installation par le Marketplace (HA 2026.11+), puis par HACS (avant), avec la marche pour recevoir les préversions.
+- `hacs.json` : version minimale de Home Assistant passée à 2026.2.0, la version réellement testée, comme les autres intégrations SDR.
+- Journal : le redémarrage forcé au délai maximum est consigné en INFO et non plus en WARNING, puisque c'est un comportement prévu (consigne Bug Beacon : un WARNING devient une réparation chez l'utilisateur).
+- **Notifications persistantes, message d'erreur de l'interface et raisons de blocage** en français ou en anglais selon la langue de Home Assistant, comme les notifications du téléphone. L'attribut `reasons` du capteur « Sûr maintenant » suit la même langue.
+- **Raisons plus lisibles** : le type de déclencheur n'apparaît plus sous son nom technique. « Volets matin : déclenchement time prévu à 07:00 » devient « Volets matin : prévue à 07:00 (heure fixe) » (EN : « Volets matin: due at 07:00 (fixed time) »). Libellés : heure fixe, motif horaire, soleil, agenda.
+- Tests : 34 (notifications persistantes FR et EN, échec en anglais, marqueur de convention, manifest, réparations du Marketplace et de HACS).
+
 ## [0.3.1] - 2026-11-21
 
 ### Modifié

@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DeferredRestartConfigEntry
-from .admin_phone import ADMIN_TARGET_SUFFIX, ATTR_NOTIFY_SERVICE, CONF_ADMIN_NOTIFY_TARGET
+from .admin_phone import ADMIN_TARGET_SUFFIX, CONF_ADMIN_NOTIFY_TARGET, admin_sensor_attributes
 from .entity import DeferredRestartEntity
 
 
@@ -61,4 +61,5 @@ class AdminNotifyTarget(DeferredRestartEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        return {ATTR_NOTIFY_SERVICE: self.native_value}
+        # notify_service + marqueur admin_phone_convention (reconnaissance ouverte, 1.3.0)
+        return admin_sensor_attributes(self.native_value)
