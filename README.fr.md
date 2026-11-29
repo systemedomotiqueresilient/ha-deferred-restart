@@ -6,7 +6,7 @@
 
 🇬🇧 [English](README.md) · 🇫🇷 Français
 
-**Version 0.3.2** · [Journal des modifications](CHANGELOG.md) · [Feuille de route](ROADMAP.md)
+**Version 0.4.0** · [Journal des modifications](CHANGELOG.md) · [Feuille de route](ROADMAP.md)
 
 Intégration Home Assistant qui **diffère** un redémarrage volontaire lorsqu'il risquerait
 d'empêcher un déclenchement programmé ou prévisible. Le redémarrage n'est pas refusé :
@@ -14,17 +14,25 @@ il est mis en attente et s'exécute automatiquement dès que la fenêtre se lib�
 
 ## Installation
 
-### HACS (dépôt personnalisé)
+### Marketplace (Home Assistant 2026.11 et plus)
 
-1. HACS → menu ⋮ → **Dépôts personnalisés**
-2. Ajouter `https://github.com/systemedomotiqueresilient/ha-deferred-restart`, catégorie **Intégration**
-3. Installer **Deferred Restart**, puis redémarrer Home Assistant
-4. **Paramètres → Appareils et services → Ajouter une intégration → Deferred Restart**
+*Paramètres → Marketplace* → rechercher **Deferred Restart** → Installer.
+
+Tant que l'intégration n'est pas au catalogue : *Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture). Le bouton « Ouvrir dans HACS » ci-dessous mène aussi à la bonne page du Marketplace.
+
+Les versions sont pour l'instant publiées en préversion : pour les recevoir, activez l'entité **Pre-release** du dépôt (désactivée par défaut) sur la page de son appareil (*Paramètres → Appareils et services → Marketplace*).
+
+### HACS (avant 2026.11)
+
+[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-deferred-restart&category=integration)
+
+Ou *HACS → ⋮ → Dépôts personnalisés* → l'adresse du dépôt, type **Intégration**. Activez les versions bêta de ce dépôt pour voir les préversions.
 
 ### Manuelle
 
-Copier `custom_components/deferred_restart/` dans le dossier `config/custom_components/`,
-redémarrer, puis ajouter l'intégration comme ci-dessus.
+Copier `custom_components/deferred_restart/` dans `/config/custom_components/`, puis redémarrer.
+
+Ensuite : *Paramètres → Appareils et services → Ajouter une intégration → Deferred Restart*. Home Assistant 2026.2 ou plus récent.
 
 ## Principe
 
@@ -50,7 +58,8 @@ donc volontairement ignorés.
 - Fenêtre libre : redémarrage immédiat.
 - Fenêtre protégée : la demande est mise en attente et une notification persistante est créée
   (en français ou en anglais, selon la langue de Home Assistant).
-  Depuis l'UI ou une réparation HACS « Redémarrage requis », un message d'erreur explique la raison.
+  Depuis l'UI ou une réparation « Redémarrage requis » (Marketplace, ou HACS avant 2026.11), un message
+  d'erreur explique la raison.
   Depuis une automatisation ou un script, rien n'échoue (report silencieux).
 - La fenêtre est réévaluée toutes les 30 s. Dès qu'elle est libre, le redémarrage s'exécute.
 - Un délai maximum de report (60 min par défaut, 0 = illimité) force le redémarrage au besoin.
@@ -83,19 +92,23 @@ différé, forcé au délai maximum, ou en échec.
 - Un échec d'envoi n'empêche jamais un redémarrage.
 
 Le code commun est dans `admin_phone.py`, copié sans modification depuis le module de
-référence SDR (version 1.2.0), commun à toutes les intégrations SDR.
+référence SDR (version 1.3.0), commun à toutes les intégrations SDR.
 
 ## Actions
 
 - `deferred_restart.force_restart` : exécute le redémarrage en attente, ou redémarre sans contrôle
 - `deferred_restart.cancel_pending` : abandonne le redémarrage différé
 
-## Cas d'usage principal : intégrations HACS / Marketplace
+## Cas d'usage principal : intégrations du Marketplace / HACS
 
-Après l'installation ou la mise à jour d'une intégration, HACS propose une réparation
-« Redémarrage requis » qui appelle `homeassistant.restart` : elle est interceptée comme le menu
-Système → Redémarrer. HACS ne transmet pas l'utilisateur à l'origine de l'appel : Deferred Restart
-reconnaît ce cas grâce à la réparation `restart_required` encore ouverte, et affiche le message.
+Après l'installation ou la mise à jour d'une intégration, le Marketplace (HACS avant Home Assistant
+2026.11) propose une réparation « Redémarrage requis » qui appelle `homeassistant.restart` : elle est
+interceptée comme le menu Système → Redémarrer. Cette réparation ne transmet pas l'utilisateur à
+l'origine de l'appel : Deferred Restart la reconnaît grâce à la réparation `restart_required…` encore
+ouverte, et affiche le message.
+
+Le redémarrage d'urgence du Marketplace, après la désinstallation d'un dépôt que le catalogue juge
+dangereux, ne passe pas par `homeassistant.restart` : Deferred Restart ne le retarde jamais.
 
 ## Compatibilité Spook
 
