@@ -6,7 +6,7 @@
 
 🇬🇧 English · 🇫🇷 [Français](README.fr.md)
 
-**Version 0.3.1** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**Version 0.3.2** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A Home Assistant integration that **defers** a voluntary restart when it would prevent a
 scheduled or predictable automation from running. The restart is not refused: it is queued
@@ -48,7 +48,8 @@ deliberately ignored.
 
 - `homeassistant.restart` is intercepted (UI, automation, script).
 - Window clear: the restart happens immediately.
-- Protected window: the request is queued and a persistent notification is created.
+- Protected window: the request is queued and a persistent notification is created
+  (in French or English, following the Home Assistant language).
   From the UI or a HACS "Restart required" repair, an error message explains why.
   From an automation or a script, nothing fails (silent deferral).
 - The window is re-evaluated every 30 s. As soon as it is clear, the restart runs.

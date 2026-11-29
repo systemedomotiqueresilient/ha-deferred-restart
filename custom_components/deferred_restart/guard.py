@@ -37,6 +37,14 @@ from .schedule import ScheduledEvent, async_compute_schedule
 _LOGGER = logging.getLogger(__name__)
 
 HA_DOMAIN = "homeassistant"
+
+# Libellés lisibles des types de déclencheurs (FR, EN)
+TRIGGER_LABELS: dict[str, tuple[str, str]] = {
+    "time": ("heure fixe", "fixed time"),
+    "time_pattern": ("motif horaire", "time pattern"),
+    "sun": ("soleil", "sun"),
+    "calendar": ("agenda", "calendar"),
+}
 SERVICE_RESTART = "restart"
 
 
@@ -156,7 +164,13 @@ class DeferredRestart:
                 continue
             if ev.when - before <= now <= ev.when + after:
                 at = dt_util.as_local(ev.when).strftime("%H:%M")
-                reasons.append(f"{ev.name} : déclenchement {ev.kind} prévu à {at}")
+                fr_label, en_label = TRIGGER_LABELS.get(ev.kind, (ev.kind, ev.kind))
+                reasons.append(
+                    self._t(
+                        f"{ev.name} : prévue à {at} ({fr_label})",
+                        f"{ev.name}: due at {at} ({en_label})",
+                    )
+                )
             if ev.when >= now and next_event is None:
                 next_event = ev
 
@@ -168,12 +182,16 @@ class DeferredRestart:
                 any_running or state.entity_id in predictable
             ):
                 name = state.attributes.get("friendly_name", state.entity_id)
-                reasons.append(f"{name} : en cours d'exécution")
+                reasons.append(self._t(f"{name} : en cours d'exécution", f"{name}: running"))
         if any_running:
             for state in self.hass.states.async_all("script"):
                 if state.state == "on":
                     name = state.attributes.get("friendly_name", state.entity_id)
-                    reasons.append(f"{name} (script) : en cours d'exécution")
+                    reasons.append(
+                        self._t(
+                            f"{name} (script) : en cours d'exécution", f"{name} (script): running"
+                        )
+                    )
 
         self.reasons = reasons
         self.next_event = next_event
@@ -252,7 +270,10 @@ class DeferredRestart:
         # Demande d'une automatisation : on reste silencieux pour ne pas la faire échouer.
         if self._is_human_request(call):
             raise HomeAssistantError(
-                "Redémarrage différé à la fin de la fenêtre protégée : "
+                self._t(
+                    "Redémarrage différé à la fin de la fenêtre protégée : ",
+                    "Restart deferred until the protected window ends: ",
+                )
                 + " ; ".join(self.reasons)
             )
 
@@ -303,8 +324,12 @@ class DeferredRestart:
         except HomeAssistantError as err:  # ex : configuration invalide
             persistent_notification.async_create(
                 self.hass,
-                f"Le redémarrage différé a échoué : {err}",
-                title="🚨 Deferred Restart : échec du redémarrage",
+                self._t("Le redémarrage différé a échoué : ", "Deferred restart failed: ")
+                + str(err),
+                title=self._t(
+                    "🚨 Deferred Restart : échec du redémarrage",
+                    "🚨 Deferred Restart: restart failed",
+                ),
                 notification_id=NOTIFICATION_ID,
             )
             await self._async_notify_admin(
@@ -348,15 +373,24 @@ class DeferredRestart:
     def _notify_pending(self) -> None:
         lines = "\n".join(f"- {r}" for r in self.reasons)
         deadline = self.deadline
-        limit = (
-            f"\n\nRedémarrage forcé au plus tard à {dt_util.as_local(deadline):%H:%M}."
-            if deadline
-            else ""
-        )
+        limit = ""
+        if deadline:
+            at = f"{dt_util.as_local(deadline):%H:%M}"
+            limit = self._t(
+                f"\n\nRedémarrage forcé au plus tard à {at}.",
+                f"\n\nRestart will be forced by {at} at the latest.",
+            )
+        actions = "`deferred_restart.force_restart`", "`deferred_restart.cancel_pending`"
         persistent_notification.async_create(
             self.hass,
-            f"Un redémarrage est en attente, il s'exécutera dès que possible :\n{lines}{limit}\n\n"
-            "Actions : `deferred_restart.force_restart` ou `deferred_restart.cancel_pending`.",
-            title="⏳ Deferred Restart : redémarrage différé",
+            self._t(
+                f"Un redémarrage est en attente, il s'exécutera dès que possible :\n{lines}{limit}"
+                f"\n\nActions : {actions[0]} ou {actions[1]}.",
+                f"A restart is pending and will run as soon as possible:\n{lines}{limit}"
+                f"\n\nActions: {actions[0]} or {actions[1]}.",
+            ),
+            title=self._t(
+                "⏳ Deferred Restart : redémarrage différé", "⏳ Deferred Restart: restart deferred"
+            ),
             notification_id=NOTIFICATION_ID,
         )

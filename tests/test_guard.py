@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
@@ -179,3 +180,71 @@ async def test_failed_restart_notifies(
     assert notify_calls[0].data["title"] == "🚨 Restart failed"
     assert "configuration invalide" in notify_calls[0].data["message"]
     assert notify_calls[0].data["data"]["notification_icon"] == "mdi:alert-octagon"
+
+
+def _persistent_calls(mock_create) -> list[tuple[str, str]]:
+    """(titre, message) de chaque notification persistante créée."""
+    return [(c.kwargs["title"], c.args[1]) for c in mock_create.call_args_list]
+
+
+async def test_persistent_notification_english(
+    hass: HomeAssistant, restart_calls: list[ServiceCall], notify_calls: list[ServiceCall]
+) -> None:
+    await _scheduled_automation(hass)
+    await _setup(hass, PHONE)
+    with patch(
+        "custom_components.deferred_restart.guard.persistent_notification.async_create"
+    ) as create:
+        await hass.services.async_call("homeassistant", "restart", {}, blocking=True)
+        await hass.async_block_till_done()
+
+    reasons = hass.states.get("binary_sensor.deferred_restart_safe_now").attributes["reasons"]
+    assert len(reasons) == 1
+    assert reasons[0].startswith("Volets matin: due at ")
+    assert reasons[0].endswith(" (fixed time)")
+    title, message = _persistent_calls(create)[0]
+    assert title == "⏳ Deferred Restart: restart deferred"
+    assert message.startswith("A restart is pending and will run as soon as possible:")
+    assert "- Volets matin: due at " in message
+    assert "Restart will be forced by " in message
+    assert "`deferred_restart.force_restart` or `deferred_restart.cancel_pending`" in message
+
+
+async def test_persistent_notification_french(
+    hass: HomeAssistant, restart_calls: list[ServiceCall], notify_calls: list[ServiceCall]
+) -> None:
+    hass.config.language = "fr"
+    await _scheduled_automation(hass)
+    await _setup(hass, PHONE)
+    with patch(
+        "custom_components.deferred_restart.guard.persistent_notification.async_create"
+    ) as create:
+        await hass.services.async_call("homeassistant", "restart", {}, blocking=True)
+        await hass.async_block_till_done()
+
+    title, message = _persistent_calls(create)[0]
+    assert title == "⏳ Deferred Restart : redémarrage différé"
+    assert message.startswith("Un redémarrage est en attente")
+    assert "- Volets matin : prévue à " in message
+    assert "(heure fixe)" in message
+    assert "Redémarrage forcé au plus tard à " in message
+    assert "(heure fixe)" in notify_calls[0].data["message"]
+
+
+async def test_failed_restart_persistent_english(
+    hass: HomeAssistant, notify_calls: list[ServiceCall]
+) -> None:
+    async def _refuse(call: ServiceCall) -> None:
+        raise HomeAssistantError("invalid configuration")
+
+    hass.services.async_register("homeassistant", "restart", _refuse)
+    await _scheduled_automation(hass)
+    entry = await _setup(hass, None)
+    await hass.services.async_call("homeassistant", "restart", {}, blocking=True)
+    with patch(
+        "custom_components.deferred_restart.guard.persistent_notification.async_create"
+    ) as create:
+        await entry.runtime_data._async_run_pending()
+    title, message = _persistent_calls(create)[0]
+    assert title == "🚨 Deferred Restart: restart failed"
+    assert message == "Deferred restart failed: invalid configuration"
