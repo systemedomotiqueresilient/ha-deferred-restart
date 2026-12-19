@@ -138,16 +138,16 @@ async def test_migration_refuses_future_version(
 async def test_unload_restores_restart_service(
     hass: HomeAssistant, restart_calls: list[ServiceCall]
 ) -> None:
-    original = hass.services._services["homeassistant"]["restart"].job.target
+    original = hass.services.async_services_for_domain("homeassistant")["restart"].job.target
     entry = MockConfigEntry(
         domain=DOMAIN, version=1, minor_version=2, data={CONF_ADMIN_NOTIFY_TARGET: None},
         options=DEFAULTS,
     )
     await _setup(hass, entry)
-    wrapped = hass.services._services["homeassistant"]["restart"].job.target
+    wrapped = hass.services.async_services_for_domain("homeassistant")["restart"].job.target
     assert wrapped != original
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
-    restored = hass.services._services["homeassistant"]["restart"].job.target
+    restored = hass.services.async_services_for_domain("homeassistant")["restart"].job.target
     assert restored == original

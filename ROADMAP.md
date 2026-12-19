@@ -9,7 +9,7 @@
 
 ## Prochaines étapes
 - Vérifier sur une installation réelle : réception sur le téléphone, vrai Spook, réparation « Redémarrage requis » du Marketplace (HA 2026.11+).
-- Release complète (une préversion n'atteint pas les utilisateurs du Marketplace par défaut), puis inscription au catalogue du Marketplace, qui fige aussi le nom et le domaine.
+- 0.4.1 : conformité aux règles communes SDR (API publique des services, plancher HA 2026.3, zip de release, contrôle du dépôt), statut « dépôt personnalisé, hors catalogue ».
 - Suivre les nouvelles versions du module `admin_phone.py` publiées dans `ha-sdr` (recopie à l'identique, test de SHA-256 à mettre à jour). La 2.0.0 retirera la liste fermée des sœurs.
 - Hub SDR : Deferred Restart n'a pas de panneau, donc pas de brique pour l'instant.
 
@@ -19,4 +19,5 @@
 - Évaluer les conditions des automatisations pour réduire les reports inutiles.
 
 ## Écarté
+- Inscription au catalogue du Marketplace (décision du 2026-12-10) : Deferred Restart remplace l'action `homeassistant.restart`, il reste un dépôt personnalisé tant que les règles du catalogue ne changent pas.
 - Reboot de l'hôte : bouton caché par défaut dans HA, pas de raison valable de complexifier.

@@ -2,37 +2,41 @@
 
 <img src="https://raw.githubusercontent.com/systemedomotiqueresilient/ha-deferred-restart/main/custom_components/deferred_restart/brand/icon.png" alt="Deferred Restart" width="128">
 
+<!-- ha-marketplace:exclude-start -->
 [![Validate](https://github.com/systemedomotiqueresilient/ha-deferred-restart/actions/workflows/validate.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-deferred-restart/actions/workflows/validate.yml)
+<!-- ha-marketplace:exclude-end -->
 
 🇬🇧 English · 🇫🇷 [Français](README.fr.md)
 
-**Version 0.4.0** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**Version 0.4.1** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A Home Assistant integration that **defers** a voluntary restart when it would prevent a
 scheduled or predictable automation from running. The restart is not refused: it is queued
 and runs automatically as soon as the window is clear.
 
+📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/](https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/)
+
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11+)
 
-*Settings → Marketplace* → search for **Deferred Restart** → Install.
+Deferred Restart is a **custom repository**: it is not in the default catalog and no request will be made, because it replaces Home Assistant's `homeassistant.restart` action with its own (Home Assistant offers no supported way to delay a restart). This stays the case unless the catalog rules change.
 
-Until the integration is in the catalog: *Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access). The “Open in HACS” button below also leads to the right Marketplace page.
-
-Versions are published as pre-releases for now: to receive them, turn on the repository's **Pre-release** entity (disabled by default) on its device page (*Settings → Devices & services → Marketplace*).
+*Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access). The “Open in HACS” button below also leads to the right Marketplace page.
 
 ### HACS (before 2026.11)
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-deferred-restart&category=integration)
 
-Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integration**. Enable beta versions for this repository to see pre-releases.
+Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integration**, install, then restart.
 
 ### Manual
 
 Copy `custom_components/deferred_restart/` into `/config/custom_components/` and restart.
 
-Then: *Settings → Devices & services → Add integration → Deferred Restart*. Requires Home Assistant 2026.2 or later.
+Then: *Settings → Devices & services → Add integration → Deferred Restart*. Requires Home Assistant 2026.3 or later.
+<!-- ha-marketplace:exclude-end -->
 
 ## How it works
 
@@ -125,8 +129,9 @@ automatically once the window is clear. The two use different domains.
 - Restarts started by the Supervisor (`ha core restart`, HAOS/Supervisor updates, watchdog) do not
   go through Home Assistant Core, so they cannot be deferred.
 - `update.install` on the Core update entity is not intercepted.
-- The integration replaces the `homeassistant.restart` service handler, which relies on an internal
-  API. The original handler (including its admin check) is restored when the integration unloads.
+- The integration replaces the `homeassistant.restart` action with its own handler, using Home
+  Assistant's public service API (as Spook does). The original handler, including its admin check,
+  is restored when the integration unloads.
 - A script started with `script.turn_on` from a scheduled automation is only taken into account
   with the "block for any running automation/script" option.
 - Automation conditions are not evaluated: protection is deliberately conservative.

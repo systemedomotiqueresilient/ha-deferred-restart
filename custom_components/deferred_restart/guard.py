@@ -102,7 +102,7 @@ class DeferredRestart:
     # --------------------------------------------------------------- lifecycle
 
     async def async_start(self) -> None:
-        original = self.hass.services._services.get(HA_DOMAIN, {}).get(SERVICE_RESTART)
+        original = self.hass.services.async_services_for_domain(HA_DOMAIN).get(SERVICE_RESTART)
         if original is None:
             raise HomeAssistantError("Service homeassistant.restart introuvable")
         self._original = original
@@ -121,7 +121,7 @@ class DeferredRestart:
         if self._unsub_interval:
             self._unsub_interval()
         self._active = False
-        current = self.hass.services._services.get(HA_DOMAIN, {}).get(SERVICE_RESTART)
+        current = self.hass.services.async_services_for_domain(HA_DOMAIN).get(SERVICE_RESTART)
         # Si nous sommes au sommet de la chaîne, on restaure le handler précédent
         # (core avec sa vérification admin, ou Spook s'il était chargé avant).
         # Sinon un autre composant (ex : Spook chargé après nous) nous enveloppe :
