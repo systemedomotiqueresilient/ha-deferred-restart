@@ -2,16 +2,19 @@
 
 <img src="https://raw.githubusercontent.com/systemedomotiqueresilient/ha-deferred-restart/main/custom_components/deferred_restart/brand/icon.png" alt="Deferred Restart" width="128">
 
+<!-- ha-marketplace:exclude-start -->
 [![Validate](https://github.com/systemedomotiqueresilient/ha-deferred-restart/actions/workflows/validate.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-deferred-restart/actions/workflows/validate.yml)
+<!-- ha-marketplace:exclude-end -->
 
 🇬🇧 English · 🇫🇷 [Français](README.fr.md)
 
-**Version 0.4.0** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**Version 0.4.1** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A Home Assistant integration that **defers** a voluntary restart when it would prevent a
 scheduled or predictable automation from running. The restart is not refused: it is queued
 and runs automatically as soon as the window is clear.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11+)
@@ -32,7 +35,8 @@ Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integra
 
 Copy `custom_components/deferred_restart/` into `/config/custom_components/` and restart.
 
-Then: *Settings → Devices & services → Add integration → Deferred Restart*. Requires Home Assistant 2026.2 or later.
+Then: *Settings → Devices & services → Add integration → Deferred Restart*. Requires Home Assistant 2026.3 or later.
+<!-- ha-marketplace:exclude-end -->
 
 ## How it works
 
@@ -125,8 +129,9 @@ automatically once the window is clear. The two use different domains.
 - Restarts started by the Supervisor (`ha core restart`, HAOS/Supervisor updates, watchdog) do not
   go through Home Assistant Core, so they cannot be deferred.
 - `update.install` on the Core update entity is not intercepted.
-- The integration replaces the `homeassistant.restart` service handler, which relies on an internal
-  API. The original handler (including its admin check) is restored when the integration unloads.
+- The integration replaces the `homeassistant.restart` action with its own handler, using Home
+  Assistant's public service API (as Spook does). The original handler, including its admin check,
+  is restored when the integration unloads.
 - A script started with `script.turn_on` from a scheduled automation is only taken into account
   with the "block for any running automation/script" option.
 - Automation conditions are not evaluated: protection is deliberately conservative.

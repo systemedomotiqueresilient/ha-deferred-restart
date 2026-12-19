@@ -29,4 +29,22 @@ def test_manifest_follows_sdr_model() -> None:
 def test_hacs_json_minimum_version() -> None:
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     assert hacs["name"] == "Deferred Restart"
-    assert hacs["homeassistant"] == "2026.2.0"
+    assert hacs["homeassistant"] == "2026.3.0"
+
+
+def test_translations_follow_marketplace_guide() -> None:
+    """Pas de strings.json ; en.json et fr.json complets, avec les mêmes clés."""
+    base = ROOT / "custom_components/deferred_restart"
+    assert not (base / "strings.json").exists()
+
+    def keys(node: object, prefix: str = "") -> set[str]:
+        if isinstance(node, dict):
+            out: set[str] = set()
+            for key, value in node.items():
+                out |= keys(value, f"{prefix}{key}.")
+            return out
+        return {prefix.rstrip(".")}
+
+    en = json.loads((base / "translations/en.json").read_text(encoding="utf-8"))
+    fr = json.loads((base / "translations/fr.json").read_text(encoding="utf-8"))
+    assert keys(en) == keys(fr)

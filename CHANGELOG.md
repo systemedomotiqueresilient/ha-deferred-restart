@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.1] - 2026-12-09
+
+Version de conformité, préparatoire à l'entrée au catalogue du Marketplace. Aucune nouvelle fonction.
+
+### Modifié
+- Plus d'accès au registre interne des services (`hass.services._services`) : Deferred Restart lit l'action `homeassistant.restart` avec l'API publique `async_services_for_domain`. Le comportement ne change pas.
+- Plus de `strings.json`, comme le demande le guide de publication du Marketplace : `translations/en.json` et `translations/fr.json` complets, avec les mêmes clés (vérifié par un test).
+- Version minimale de Home Assistant : **2026.3** (`hacs.json`), plancher commun des intégrations SDR.
+- README : section d'installation et badge encadrés par les marqueurs `ha-marketplace:exclude`, pour qu'ils n'apparaissent pas en double dans le Marketplace (HA 2026.12+).
+
 ## [0.4.0] - 2026-11-29
 
 La 0.3.2, jamais publiée, est incluse dans cette version.

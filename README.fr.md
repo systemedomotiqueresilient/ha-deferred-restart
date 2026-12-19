@@ -2,16 +2,19 @@
 
 <img src="https://raw.githubusercontent.com/systemedomotiqueresilient/ha-deferred-restart/main/custom_components/deferred_restart/brand/icon.png" alt="Deferred Restart" width="128">
 
+<!-- ha-marketplace:exclude-start -->
 [![Validate](https://github.com/systemedomotiqueresilient/ha-deferred-restart/actions/workflows/validate.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-deferred-restart/actions/workflows/validate.yml)
+<!-- ha-marketplace:exclude-end -->
 
 🇬🇧 [English](README.md) · 🇫🇷 Français
 
-**Version 0.4.0** · [Journal des modifications](CHANGELOG.md) · [Feuille de route](ROADMAP.md)
+**Version 0.4.1** · [Journal des modifications](CHANGELOG.md) · [Feuille de route](ROADMAP.md)
 
 Intégration Home Assistant qui **diffère** un redémarrage volontaire lorsqu'il risquerait
 d'empêcher un déclenchement programmé ou prévisible. Le redémarrage n'est pas refusé :
 il est mis en attente et s'exécute automatiquement dès que la fenêtre se libère.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11 et plus)
@@ -32,7 +35,8 @@ Ou *HACS → ⋮ → Dépôts personnalisés* → l'adresse du dépôt, type **I
 
 Copier `custom_components/deferred_restart/` dans `/config/custom_components/`, puis redémarrer.
 
-Ensuite : *Paramètres → Appareils et services → Ajouter une intégration → Deferred Restart*. Home Assistant 2026.2 ou plus récent.
+Ensuite : *Paramètres → Appareils et services → Ajouter une intégration → Deferred Restart*. Home Assistant 2026.3 ou plus récent.
+<!-- ha-marketplace:exclude-end -->
 
 ## Principe
 
@@ -127,8 +131,9 @@ redémarrage et l'exécute automatiquement dès que la fenêtre est libre. Les d
 - Les redémarrages initiés par le Supervisor (`ha core restart`, mise à jour HAOS/Supervisor,
   watchdog) ne passent pas par le core : ils ne peuvent pas être bloqués.
 - `update.install` sur la mise à jour du core n'est pas intercepté.
-- L'intégration remplace le handler du service `homeassistant.restart`, ce qui touche à une API
-  interne. Le handler d'origine (avec la vérification admin) est restauré au déchargement.
+- L'intégration remplace l'action `homeassistant.restart` par son propre relais, avec l'API publique
+  des services de Home Assistant (comme le fait Spook). Le relais d'origine, avec sa vérification
+  admin, est restauré au déchargement.
 - Un script lancé par `script.turn_on` depuis une automatisation programmée n'est vu qu'avec
   l'option « bloquer pour toute automatisation/script en cours ».
 - Les conditions des automatisations ne sont pas évaluées : la protection est volontairement conservatrice.
