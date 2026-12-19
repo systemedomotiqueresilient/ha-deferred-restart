@@ -30,6 +30,31 @@ automatiquement. Fait partie des intégrations SDR (Système Domotique Résilien
   l'utilisateur (Bug Beacon). Réserver WARNING aux vrais problèmes ; un cas prévu va en INFO.
 - `tools/check_manifest.py` est une copie du vérificateur de `ha-sdr` : ne pas le modifier ici.
 
+- **Statut** : dépôt personnalisé, hors catalogue (décision du 2026-12-10, exception à la règle « pas de
+  bricolage » parce que l'action `homeassistant.restart` est remplacée). Pas de demande au catalogue.
+- **Identité Git** : auteur et committer `systemedomotiqueresilient
+  <317274367+systemedomotiqueresilient@users.noreply.github.com>` ; Claude en co-auteur accepté ; jamais
+  l'ancienne adresse noreply sans l'id ni une adresse personnelle. Contrôle :
+  `git log --all --format='%an <%ae> | %cn <%ce>' | sort -u`.
+- **CHANGELOG** : phrase d'en-tête Keep a Changelog 1.1.0 (fr) et SemVer ; rubriques Ajouté, Modifié,
+  Obsolète, Supprimé, Corrigé, Sécurité.
+- **Dépôt GitHub** : description en anglais ; zip construit à chaque push sur main (job `build-zip`) et
+  joint aux releases (`release.yml`) ; topics fixés par Mathieu, contrôlés par le job `repository`.
+- **Leçons de la revue du catalogue** : pas de `allowlist_external_dirs`, pas de lecture du `hass.data`
+  d'une autre intégration, pas de rechargement automatique de page, imports seulement depuis `__all__`,
+  pas d'accès disque sur la boucle principale. Ressources proposées, jamais copiées.
+
+## Liste de fin de version obligatoire (note 00)
+Une version n'est terminée que si tout est fait dans le même tour de travail que le code :
+1. CHANGELOG et versions cohérents partout (voir « Versions »).
+2. Fiche du site : `src/content/integrations/deferred-restart.md` du dépôt `systemedomotiqueresilient/sdr-site`
+   (version, miseAJour, texte, ligne du journal des versions ; pas de tableau). Seulement cette fiche.
+3. Ligne « Deferred Restart » de `SUIVI.md` dans `systemedomotiqueresilient/sdr-suivi-integrations`,
+   commit « Deferred Restart : <changement> », `git pull --rebase` avant.
+4. Entrée à la fin de la note 02 du carnet Evernote.
+5. Bundle avec HEAD (`git bundle list-heads` montre HEAD et la branche), identité Git conforme.
+Un changement de statut sans nouvelle version déclenche les points 2 à 4.
+
 ## Téléphone admin (spec commune v0.2)
 - Cible dans `entry.data["admin_notify_target"]` (réécrite par l'options flow via
   `async_update_entry`) ; les autres réglages dans `entry.options`.

@@ -14,22 +14,22 @@ A Home Assistant integration that **defers** a voluntary restart when it would p
 scheduled or predictable automation from running. The restart is not refused: it is queued
 and runs automatically as soon as the window is clear.
 
+📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/](https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/)
+
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11+)
 
-*Settings → Marketplace* → search for **Deferred Restart** → Install.
+Deferred Restart is a **custom repository**: it is not in the default catalog and no request will be made, because it replaces Home Assistant's `homeassistant.restart` action with its own (Home Assistant offers no supported way to delay a restart). This stays the case unless the catalog rules change.
 
-Until the integration is in the catalog: *Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access). The “Open in HACS” button below also leads to the right Marketplace page.
-
-Versions are published as pre-releases for now: to receive them, turn on the repository's **Pre-release** entity (disabled by default) on its device page (*Settings → Devices & services → Marketplace*).
+*Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access). The “Open in HACS” button below also leads to the right Marketplace page.
 
 ### HACS (before 2026.11)
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-deferred-restart&category=integration)
 
-Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integration**. Enable beta versions for this repository to see pre-releases.
+Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integration**, install, then restart.
 
 ### Manual
 

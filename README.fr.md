@@ -14,22 +14,22 @@ Intégration Home Assistant qui **diffère** un redémarrage volontaire lorsqu'i
 d'empêcher un déclenchement programmé ou prévisible. Le redémarrage n'est pas refusé :
 il est mis en attente et s'exécute automatiquement dès que la fenêtre se libère.
 
+📖 **Page de l'intégration** : [https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/](https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/)
+
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11 et plus)
 
-*Paramètres → Marketplace* → rechercher **Deferred Restart** → Installer.
+Deferred Restart est un **dépôt personnalisé** : il n'est pas au catalogue par défaut et aucune demande n'y sera faite, parce qu'il remplace l'action `homeassistant.restart` de Home Assistant par la sienne (Home Assistant n'offre aucun moyen prévu pour retarder un redémarrage). Cela reste vrai tant que les règles du catalogue ne changent pas.
 
-Tant que l'intégration n'est pas au catalogue : *Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture). Le bouton « Ouvrir dans HACS » ci-dessous mène aussi à la bonne page du Marketplace.
-
-Les versions sont pour l'instant publiées en préversion : pour les recevoir, activez l'entité **Pre-release** du dépôt (désactivée par défaut) sur la page de son appareil (*Paramètres → Appareils et services → Marketplace*).
+*Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-deferred-restart` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture). Le bouton « Ouvrir dans HACS » ci-dessous mène aussi à la bonne page du Marketplace.
 
 ### HACS (avant 2026.11)
 
 [![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-deferred-restart&category=integration)
 
-Ou *HACS → ⋮ → Dépôts personnalisés* → l'adresse du dépôt, type **Intégration**. Activez les versions bêta de ce dépôt pour voir les préversions.
+Ou *HACS → ⋮ → Dépôts personnalisés* → l'adresse du dépôt, type **Intégration**, installer, puis redémarrer.
 
 ### Manuelle
 

@@ -2,11 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
-## [0.4.1] - 2026-12-09
+## [0.4.1] - 2026-12-19
 
-Version de conformité, préparatoire à l'entrée au catalogue du Marketplace. Aucune nouvelle fonction.
+Version de conformité aux règles communes des intégrations SDR. Aucune nouvelle fonction. Deferred Restart reste un **dépôt personnalisé, hors catalogue** (décision du 2026-12-10) : il remplace l'action `homeassistant.restart`, ce que le catalogue n'accepte pas.
+
+### Ajouté
+- Zip `deferred_restart.zip` joint à chaque release (workflow `release.yml`, `zip_release` dans `hacs.json`) et construit à chaque push sur `main` (job `build-zip`).
+- Contrôle de la description et des topics du dépôt dans le workflow de validation (job `repository`).
+- Lien vers la page de l'intégration sur le site SDR dans les deux README.
 
 ### Modifié
+- README : statut « dépôt personnalisé, hors catalogue » dit franchement, installation par lien du Marketplace (HA 2026.11+) ou dépôt personnalisé HACS (avant) ; mention des préversions retirée (la 0.4.0 est une release complète).
+- Catégories du manifest : `computers_network` (principale), puis `helpers`.
 - Plus d'accès au registre interne des services (`hass.services._services`) : Deferred Restart lit l'action `homeassistant.restart` avec l'API publique `async_services_for_domain`. Le comportement ne change pas.
 - Plus de `strings.json`, comme le demande le guide de publication du Marketplace : `translations/en.json` et `translations/fr.json` complets, avec les mêmes clés (vérifié par un test).
 - Version minimale de Home Assistant : **2026.3** (`hacs.json`), plancher commun des intégrations SDR.

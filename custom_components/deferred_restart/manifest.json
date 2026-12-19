@@ -7,7 +7,8 @@
     "script"
   ],
   "categories": [
-    "computers_network"
+    "computers_network",
+    "helpers"
   ],
   "codeowners": [
     "@systemedomotiqueresilient"

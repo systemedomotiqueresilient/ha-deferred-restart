@@ -20,7 +20,9 @@ jobs:
         uses: home-assistant/actions/hassfest@master
 
   hacs:
-    name: HACS
+    name: HACS / Marketplace
+    # Interroge l'API GitHub : inutile (et en échec) sur un miroir Gitea
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
       - name: HACS validation
@@ -44,3 +46,51 @@ jobs:
         run: ruff check custom_components/ tests/
       - name: Pytest
         run: pytest --cov
+
+  build-zip:
+    name: Build zip
+    # Règle SDR du 2026-12-14 : un zip à chaque push sur main, pour tester sans release.
+    # Même contenu que le zip joint aux releases (workflow Release).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build deferred_restart.zip (integration files at the zip root)
+        run: |
+          cd custom_components/deferred_restart
+          zip -r "$GITHUB_WORKSPACE/deferred_restart.zip" . -x '*__pycache__*'
+          unzip -l "$GITHUB_WORKSPACE/deferred_restart.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deferred_restart
+          path: deferred_restart.zip
+
+  repository:
+    name: Description et topics du dépôt
+    # Lecture seule : un workflow ne peut pas modifier les topics (règle SDR du 2026-12-14).
+    # Mathieu les fixe une fois avec « gh repo edit » ; ce contrôle échoue s'ils manquent.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check description and topics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh api "repos/$GITHUB_REPOSITORY")
+          description=$(jq -r '.description // ""' <<<"$info")
+          topics=$(jq -r '.topics | join(" ")' <<<"$info")
+          echo "Description : $description"
+          echo "Topics : $topics"
+          status=0
+          if [ -z "$description" ]; then
+            echo "::error::Le dépôt n'a pas de description (Settings → About)."
+            status=1
+          fi
+          for topic in home-assistant hacs; do
+            if ! grep -qw -- "$topic" <<<"$topics"; then
+              echo "::error::Topic manquant : $topic"
+              status=1
+            fi
+          done
+          exit $status

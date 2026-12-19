@@ -30,6 +30,16 @@ def test_hacs_json_minimum_version() -> None:
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     assert hacs["name"] == "Deferred Restart"
     assert hacs["homeassistant"] == "2026.3.0"
+    assert hacs["zip_release"] is True
+    assert hacs["filename"] == "deferred_restart.zip"
+
+
+def test_manifest_categories() -> None:
+    """Décision du 2026-12-10 : catégorie principale en premier."""
+    manifest = json.loads(
+        (ROOT / "custom_components/deferred_restart/manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["categories"] == ["computers_network", "helpers"]
 
 
 def test_translations_follow_marketplace_guide() -> None:
