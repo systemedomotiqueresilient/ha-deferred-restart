@@ -18,11 +18,11 @@ automatiquement. Fait partie des intégrations SDR (Système Domotique Résilien
   complets et avec les mêmes clés. **Pas de `strings.json`** (guide du Marketplace).
 - Version minimale de HA : plancher commun SDR, aujourd'hui 2026.3 (`hacs.json`). Il passera à 2026.11
   à la sortie de HA 2027.4 (section HACS des README supprimée), puis à 2026.12 à la sortie de 2027.11.
-- **Gel** : tant que Deferred Restart n'est pas au catalogue (PR hacs/default fusionnée), seul le
-  travail nécessaire pour y entrer est autorisé : corrections, conformité, documentation, PR.
-- **Pas de bricolage** : aucune API interne non documentée, aucun patch de HA. Le remplacement de
-  l'action `homeassistant.restart` est le cœur de l'intégration : il passe par l'API publique des
-  services, comme Spook ; il reste soumis à la décision de Mathieu (journal Evernote, 2026-12-09).
+- **Pas de bricolage** : aucune API interne non documentée, aucun patch de HA. Seule exception, accordée
+  par Mathieu le 2026-12-10 : le remplacement de l'action `homeassistant.restart`, cœur de l'intégration,
+  par l'API publique des services, comme Spook. En contrepartie, pas d'entrée au catalogue (pas de gel).
+- **Contributions** : `CONTRIBUTING.md` est la copie du fichier commun de `ha-sdr/templates` (ne pas le
+  modifier ici) ; pas de pull request sans accord explicite de Mathieu dans une issue.
 - README en deux langues : `README.md` (EN) et `README.fr.md` (FR), à garder synchronisés.
 - Marketplace (HA 2026.11+) a remplacé HACS : écrire « Marketplace » pour 2026.11+ et « HACS » pour
   avant, jamais HACS seul. Ne rien lire de HACS dans le code. Voir la note 04 du carnet Evernote.

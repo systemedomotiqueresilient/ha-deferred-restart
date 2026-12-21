@@ -1,5 +1,7 @@
 # Deferred Restart
 
+*Intégration Home Assistant qui diffère les redémarrages volontaires jusqu'à ce que les automatisations programmées aient tourné, puis redémarre automatiquement.*
+
 <img src="https://raw.githubusercontent.com/systemedomotiqueresilient/ha-deferred-restart/main/custom_components/deferred_restart/brand/icon.png" alt="Deferred Restart" width="128">
 
 <!-- ha-marketplace:exclude-start -->
@@ -13,6 +15,8 @@
 Intégration Home Assistant qui **diffère** un redémarrage volontaire lorsqu'il risquerait
 d'empêcher un déclenchement programmé ou prévisible. Le redémarrage n'est pas refusé :
 il est mis en attente et s'exécute automatiquement dès que la fenêtre se libère.
+
+**Statut :** dépôt personnalisé. Il ne sera pas au catalogue du Marketplace, parce qu'il remplace l'action `homeassistant.restart` de Home Assistant par la sienne.
 
 📖 **Page de l'intégration** : [https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/](https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/)
 
@@ -137,6 +141,24 @@ redémarrage et l'exécute automatiquement dès que la fenêtre est libre. Les d
 - Un script lancé par `script.turn_on` depuis une automatisation programmée n'est vu qu'avec
   l'option « bloquer pour toute automatisation/script en cours ».
 - Les conditions des automatisations ne sont pas évaluées : la protection est volontairement conservatrice.
+
+## Suppression
+
+1. *Paramètres → Appareils et services → Deferred Restart → ⋮ → Supprimer*. Un redémarrage en attente est annulé et l'action de redémarrage d'origine de Home Assistant est rétablie. Si une autre intégration, comme Spook, a remplacé l'action après Deferred Restart, celle-ci reste dans la chaîne comme simple relais jusqu'au prochain redémarrage.
+2. Désinstaller : *Paramètres → Marketplace → Deferred Restart → ⋮ → Désinstaller* (ou HACS avant 2026.11).
+3. Rien ne reste derrière.
+
+## Développement
+
+```bash
+pip install -r requirements_test.txt
+pytest --cov
+ruff check custom_components/ tests/
+```
+
+## Contribuer
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

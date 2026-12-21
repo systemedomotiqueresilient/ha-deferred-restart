@@ -14,6 +14,8 @@ A Home Assistant integration that **defers** a voluntary restart when it would p
 scheduled or predictable automation from running. The restart is not refused: it is queued
 and runs automatically as soon as the window is clear.
 
+**Status:** custom repository. It will not be in the Marketplace catalog, because it replaces Home Assistant's `homeassistant.restart` action with its own.
+
 📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/](https://www.systemedomotiqueresilient.fr/integrations/deferred-restart/)
 
 <!-- ha-marketplace:exclude-start -->
@@ -135,6 +137,24 @@ automatically once the window is clear. The two use different domains.
 - A script started with `script.turn_on` from a scheduled automation is only taken into account
   with the "block for any running automation/script" option.
 - Automation conditions are not evaluated: protection is deliberately conservative.
+
+## Removal
+
+1. *Settings → Devices & services → Deferred Restart → ⋮ → Delete*. A pending restart is cancelled and Home Assistant's original restart action is restored. If another integration, such as Spook, replaced the action after Deferred Restart, Deferred Restart stays in the chain as a plain pass-through until the next restart.
+2. Uninstall it: *Settings → Marketplace → Deferred Restart → ⋮ → Uninstall* (or HACS before 2026.11).
+3. Nothing is left behind.
+
+## Development
+
+```bash
+pip install -r requirements_test.txt
+pytest --cov
+ruff check custom_components/ tests/
+```
+
+## Contributing
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
